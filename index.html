@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Matchday Copilot · 不只是看球，而是过好一场比赛夜</title>
+<meta name="description" content="面向小红书的 AI 比赛夜助手——帮你决定今晚这场球去哪看、跟谁看、赛后怎么发。" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=DM+Serif+Display&family=Noto+Sans+SC:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          xhs: { red: '#FF2442', redDark: '#E61F3B', redSoft: '#FF6B82' },
+          pitch: {
+            900: '#070A12',
+            800: '#0B1220',
+            700: '#0F1A2E',
+            600: '#142440',
+            500: '#1B3155',
+            grass: '#0E2A22',
+          },
+          cream: '#FFF6EE',
+        },
+        fontFamily: {
+          sans: ['"PingFang SC"', '"Noto Sans SC"', 'Inter', 'system-ui', 'sans-serif'],
+          serif: ['"DM Serif Display"', '"Noto Serif SC"', 'serif'],
+        },
+        boxShadow: {
+          card: '0 20px 50px -20px rgba(0,0,0,0.6), 0 2px 0 0 rgba(255,255,255,0.04) inset',
+          glow: '0 0 0 1px rgba(255,36,66,0.3), 0 20px 60px -20px rgba(255,36,66,0.45)',
+        },
+        borderRadius: { '2xl': '1.25rem', '3xl': '1.75rem' },
+        keyframes: {
+          'fade-up': { '0%': { opacity: 0, transform: 'translateY(12px)' }, '100%': { opacity: 1, transform: 'translateY(0)' } },
+          'pulse-soft': { '0%,100%': { opacity: .6 }, '50%': { opacity: 1 } },
+          'spin-slow': { to: { transform: 'rotate(360deg)' } },
+          'shimmer': { '0%': { backgroundPosition: '-200% 0' }, '100%': { backgroundPosition: '200% 0' } },
+        },
+        animation: {
+          'fade-up': 'fade-up .6s cubic-bezier(.2,.7,.2,1) both',
+          'pulse-soft': 'pulse-soft 1.4s ease-in-out infinite',
+          'spin-slow': 'spin-slow 1.6s linear infinite',
+          'shimmer': 'shimmer 2.4s linear infinite',
+        }
+      }
+    }
+  }
+</script>
+<style>
+  html, body { background: #070A12; color: #F4F1EC; }
+  body { font-family: "PingFang SC","Noto Sans SC", Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  .pitch-bg {
+    background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(255,36,66,0.18), transparent 60%),
+      radial-gradient(900px 500px at -10% 20%, rgba(46,140,90,0.16), transparent 60%),
+      radial-gradient(800px 500px at 50% 110%, rgba(34,80,140,0.25), transparent 60%),
+      linear-gradient(180deg, #070A12 0%, #0B1320 40%, #0A1A20 100%);
+  }
+  .grass-stripes {
+    background-image: repeating-linear-gradient(90deg, rgba(255,255,255,0.018) 0 40px, rgba(255,255,255,0.0) 40px 80px);
+  }
+  .glass {
+    background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.025));
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .glass-strong {
+    background: linear-gradient(180deg, rgba(255,255,255,0.09), rgba(255,255,255,0.04));
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+  .cream-card {
+    background: linear-gradient(180deg, #FFFBF5 0%, #FFF4E8 100%);
+    color: #1A1410;
+  }
+  .chip {
+    display: inline-flex; align-items: center; gap: .35rem;
+    padding: .3rem .65rem; border-radius: 9999px;
+    font-size: .78rem; line-height: 1;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: #F4F1EC;
+    backdrop-filter: blur(6px);
+  }
+  .chip-red { background: rgba(255,36,66,0.15); border-color: rgba(255,36,66,0.35); color: #FFD3DB; }
+  .chip-green { background: rgba(101, 200, 130, 0.12); border-color: rgba(101, 200, 130, 0.3); color: #C9F3D5; }
+  .chip-gold { background: rgba(255, 196, 87, 0.13); border-color: rgba(255, 196, 87, 0.32); color: #FFE7B3; }
+  .chip-blue { background: rgba(101, 158, 255, 0.13); border-color: rgba(101, 158, 255, 0.3); color: #CFE0FF; }
+  .chip-pulse { animation: pulse-soft 1.4s infinite; }
+  .btn-primary {
+    background: linear-gradient(180deg, #FF2442, #E61F3B);
+    color: white; font-weight: 600;
+    box-shadow: 0 14px 30px -10px rgba(255,36,66,.6), inset 0 1px 0 rgba(255,255,255,.25);
+    transition: transform .15s ease, box-shadow .2s ease;
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 22px 40px -12px rgba(255,36,66,.7); }
+  .btn-ghost {
+    background: rgba(255,255,255,0.06); color: #F4F1EC;
+    border: 1px solid rgba(255,255,255,0.12);
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.22); }
+  .step-dot { width: 22px; height: 22px; border-radius: 9999px; display:inline-flex; align-items:center; justify-content:center; font-size: 11px; font-weight: 700; }
+  .scroll-tape { mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+  .typing::after { content: '▍'; margin-left: 2px; opacity: .7; animation: pulse-soft 1s infinite; }
+  .quote-block {
+    border-left: 3px solid #FF2442;
+    padding: .65rem .9rem;
+    background: rgba(255,36,66,0.06);
+    border-radius: .5rem;
+    font-style: italic;
+    color: #F8E9EA;
+  }
+  .ring-soft { box-shadow: 0 0 0 1px rgba(255,255,255,0.08); }
+  .nav-link { padding: .4rem .75rem; border-radius: .6rem; color: #C9C5BE; font-size: 13px; }
+  .nav-link.active { color: white; background: rgba(255,255,255,0.07); }
+  .ball-spin { display:inline-block; animation: spin-slow 1.6s linear infinite; }
+  details > summary { list-style: none; cursor: pointer; }
+  details > summary::-webkit-details-marker { display: none; }
+  .shimmer-line {
+    background: linear-gradient(90deg, rgba(255,255,255,.04), rgba(255,255,255,.18), rgba(255,255,255,.04));
+    background-size: 200% 100%;
+    animation: shimmer 2.4s linear infinite;
+  }
+  /* Selectable chip control */
+  .selchip {
+    cursor: pointer; user-select: none;
+    padding: .42rem .85rem; border-radius: 9999px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.10);
+    color: #E9E5DE; font-size: 13px;
+    transition: all .15s ease;
+  }
+  .selchip:hover { border-color: rgba(255,255,255,0.22); background: rgba(255,255,255,0.08); }
+  .selchip.on {
+    background: linear-gradient(180deg, rgba(255,36,66,0.25), rgba(255,36,66,0.12));
+    border-color: rgba(255,36,66,0.55);
+    color: #FFEEF0;
+    box-shadow: 0 6px 18px -8px rgba(255,36,66,0.6);
+  }
+  .step-label { font-size: 12px; color: #B5B0A8; }
+  .step-label.on { color: white; }
+  /* Tab buttons */
+  .tabbtn { padding: .55rem .9rem; border-radius: .8rem; font-size: 14px; color:#CFCBC3; background: rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); transition: all .15s ease; }
+  .tabbtn:hover { background: rgba(255,255,255,0.08); }
+  .tabbtn.on { background: linear-gradient(180deg, rgba(255,36,66,0.22), rgba(255,36,66,0.08)); border-color: rgba(255,36,66,0.5); color: #fff; }
+  /* Dropdown */
+  .dropdown { position: relative; }
+  .dropdown-menu {
+    position: absolute; right: 0; top: calc(100% + 6px);
+    min-width: 240px;
+    background: rgba(16,20,32,0.96);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: .9rem;
+    box-shadow: 0 24px 60px -20px rgba(0,0,0,0.7);
+    padding: .4rem;
+    z-index: 50;
+  }
+  .dropdown-item { display:block; padding: .55rem .7rem; border-radius: .55rem; color:#E9E5DE; font-size: 13px; cursor: pointer; }
+  .dropdown-item:hover { background: rgba(255,255,255,0.06); }
+  .dropdown-item.on { background: rgba(255,36,66,0.18); color: #fff; }
+  /* Toast */
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 100; }
+  .toast-card { background: rgba(20,24,36,0.95); border: 1px solid rgba(255,255,255,0.12); padding: .7rem 1rem; border-radius: 9999px; color:#fff; font-size: 13px; box-shadow: 0 12px 40px -10px rgba(0,0,0,0.6); }
+  /* Floating field */
+  .field-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 1rem; padding: 1rem 1.1rem; }
+  .field-label { font-size: 12px; color: #B5B0A8; margin-bottom: .55rem; letter-spacing: .02em; }
+  /* Range slider */
+  input[type=range] { accent-color: #FF2442; }
+  ::selection { background: rgba(255,36,66,.4); color: #fff; }
+</style>
+</head>
+<body class="pitch-bg min-h-screen">
+  <div id="root"></div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "react": "https://esm.sh/react@18.3.1",
+        "react-dom/client": "https://esm.sh/react-dom@18.3.1/client"
+      }
+    }
+  </script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
